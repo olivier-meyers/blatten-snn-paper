@@ -1,0 +1,23 @@
+# Labelling / analysis env (replaces the old Anaconda base env; versions match it).
+#   conda env create -f environment.yml      (Miniforge, conda-forge only)
+# Pins that matter:
+#   setuptools<80  obspy 1.4.1 still imports pkg_resources
+#   openblas       conda-forge MKL 2026.x crashes scipy LAPACK (0xc06d007f) with these numpy/scipy builds
+name: sed
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy=1.26.4
+  - pandas=2.2.3
+  - scipy=1.15
+  - matplotlib=3.10
+  - obspy=1.4.1
+  - openpyxl=3.1.5
+  - requests
+  - xlsxwriter
+  - astral=3.2
+  - ipykernel
+  - setuptools<80
+  - libblas=*=*openblas
+  - liblapack=*=*openblas

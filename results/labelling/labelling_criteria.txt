@@ -1,0 +1,14 @@
+LABELLING CRITERIA (thesis §3, dataset.tex)
+Applied jointly: a rockfall may be weak on one criterion if it is clear on the others.
+
+Rockfall signs
+1. Emergent onset        - builds up gradually, cigar-shaped envelope (important, not a hard rule)
+2. No impulsive P/S      - sharp phase arrivals mean an earthquake (eq_flag column helps)
+3. Broadband, evolving   - energy spread across many frequencies and changing over time, not a narrow line
+4. Lasts >= 10 s         - short spikes do not count
+
+Labels
+correct      clearly meets the criteria
+incorrect    clearly not a rockfall (noise, aircraft, earthquake); type "incorrect", not "false"
+unclear      meets some criteria but not all; counts as a false positive
+n_rockfalls  optional: only if one candidate holds several separate rockfalls

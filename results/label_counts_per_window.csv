@@ -1,0 +1,10 @@
+window,class,records,BLA01,BLA02,events,both_sta,crops
+W1,rockfall,34,16,18,20,14,102
+W2,rockfall,66,31,35,38,28,198
+W3,rockfall,102,49,53,56,46,306
+W1,noise,36,16,20,23,13,72
+W2,noise,58,24,34,38,20,116
+W3,noise,77,32,45,49,28,154
+W1,earthquake,26,13,13,14,12,78
+W2,earthquake,43,21,22,23,20,129
+W3,earthquake,53,26,27,28,25,159

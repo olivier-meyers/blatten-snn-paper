@@ -1,0 +1,408 @@
+\RequirePackage{fix-cm}
+\documentclass[border=1pt, multi, tikz]{standalone}
+\usepackage{import}
+\subimport{./layers/}{init}
+\usetikzlibrary{positioning, calc, fit}
+\usetikzlibrary{3d}
+\newcommand{\F}{\fontsize{9.65}{11.58}\selectfont}
+
+\def\ConvColor{rgb:yellow,5;red,2.5;white,5}
+\def\ConvReluColor{rgb:yellow,5;red,5;white,5}
+\def\PoolColor{rgb:red,1;black,0.3}
+\def\UnpoolColor{rgb:blue,2;green,1;black,0.3}
+\def\FcColor{rgb:blue,5;red,2.5;white,5}
+\def\FcReluColor{rgb:blue,5;red,5;white,4}
+\def\SoftmaxColor{rgb:magenta,5;black,7}   
+\def\SumColor{rgb:blue,5;green,15}
+
+\def\TemplateColor{rgb:blue,2;black,3;white,4}
+\def\EmbColor{rgb:green,3;blue,3;black,1;white,1}
+\def\ConvReluColor{rgb:yellow,4;red,6;white,2}
+\def\SumColor{rgb:black,3;white,7}
+
+\newcommand{\copymidarrow}{\tikz \draw[-Stealth,line width=0.8mm,draw={rgb:blue,4;red,1;green,1;black,3}] (-0.3,0) -- ++(0.3,0);}
+
+\begin{document}
+\begin{tikzpicture}
+\tikzstyle{connection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\edgecolor,opacity=0.7]
+\tikzstyle{copyconnection}=[ultra thick,every node/.style={sloped,allow upside down},draw={rgb:blue,4;red,1;green,1;black,3},opacity=0.7]
+\def\midarrow{}
+\tikzstyle{connection}=[thin, ->, >=stealth, draw=\edgecolor, opacity=0.7,
+    every node/.style={sloped,allow upside down}]
+
+\node[inner sep=0pt, draw=black!70, line width=0.3pt] (inpimg_a) at ($(0,0)+(0.00,0.00)$) {%
+    \includegraphics[width=4.680cm,height=1.760cm]{img/crop/example_1_stft.png}};
+
+\foreach \fx/\lab in {0/0, 0.5/40, 1/80\,s} {
+  \draw[black!70, line width=0.3pt] ($(inpimg_a.south west)!\fx!(inpimg_a.south east)$) -- ++(0,-0.07)
+    node[below, font=\F, inner sep=1.5pt] {\lab};
+}
+\draw[black!70, line width=0.3pt] (inpimg_a.south west) -- ++(-0.07,0) node[left, font=\F, inner sep=1.5pt] {5};
+\draw[black!70, line width=0.3pt] (inpimg_a.north west) -- ++(-0.07,0) node[left, font=\F, inner sep=1.5pt] (inpimg_a_yt) {80\,Hz};
+\node[font=\F, anchor=north, inner sep=0pt] (lbl_inpimg_a) at ($(inpimg_a.south)+(0,-0.48)$) {$(97\!\times\!126\!\times\!1)$};
+
+\node[inner sep=0pt, draw=black!70, line width=0.3pt, anchor=west] (inpimg_a_cb)
+    at ($(inpimg_a.east)+(0.68,0)$) {\includegraphics[width=0.163cm,height=1.760cm]{img/crop/example_1_stft_cbar.png}};
+\foreach \fy/\lab/\k in {0/0/0, 0.5/0.5/1, 1/1/2} {
+  \draw[black!70, line width=0.3pt] ($(inpimg_a_cb.south east)!\fy!(inpimg_a_cb.north east)$) -- ++(0.06,0)
+    node[right, font=\F, inner sep=1.5pt] (inpimg_a_cbt\k) {\lab};
+}
+\coordinate (inpimg_a_cbt) at (inpimg_a_cbt1.east);
+\node[font=\F, rotate=90, anchor=north, inner sep=1pt] at ($(inpimg_a_cb.east -| inpimg_a_cbt.east)+(0.04,0)$) {norm. ampl.};
+
+\coordinate (rowy) at ($(inpimg_a.north)+(0,2.60)$);   % v12: 1.85 -> 2.60
+\coordinate (framex) at ($(inpimg_a_yt.west)+(0.14,0)$);
+
+\node[inner sep=0pt, anchor=south west] (ex1) at (framex |- rowy) {%
+    \includegraphics[width=2.600cm,height=0.652cm]{img/crop/example_1.png}};
+\node[font=\F, anchor=south, inner sep=0pt] (ext1) at ($(ex1.north)+(0,0.08)$) {\strut rockfall, emergent};
+
+\node[font=\F\itshape, anchor=west, inner sep=0pt] (or2) at ($(ex1.east)+(0.15,0)$) {or};
+
+\node[inner sep=0pt, anchor=south west] (ex2) at ($(or2.east |- ex1.south)+(0.15,0)$) {%
+    \includegraphics[width=2.600cm,height=0.652cm]{img/crop/example_2.png}};
+\node[font=\F, anchor=south, inner sep=0pt] (ext2) at ($(ex2.north)+(0,0.08)$) {\strut rockfall, blocky};
+
+\node[font=\F\itshape, anchor=west, inner sep=0pt] (or3) at ($(ex2.east)+(0.15,0)$) {or};
+
+\node[inner sep=0pt, anchor=south west] (ex3) at ($(or3.east |- ex2.south)+(0.15,0)$) {%
+    \includegraphics[width=2.600cm,height=0.652cm]{img/crop/example_3.png}};
+\node[font=\F, anchor=south, inner sep=0pt] (ext3) at ($(ex3.north)+(0,0.08)$) {\strut noise};
+
+\node[font=\F\itshape, anchor=west, inner sep=0pt] (or4) at ($(ex3.east)+(0.15,0)$) {or};
+
+\node[inner sep=0pt, anchor=south west] (ex4) at ($(or4.east |- ex3.south)+(0.15,0)$) {%
+    \includegraphics[width=2.600cm,height=0.652cm]{img/crop/example_4.png}};
+\node[font=\F, anchor=south, inner sep=0pt] (ext4) at ($(ex4.north)+(0,0.08)$) {\strut earthquake};
+
+\node[fit={(ex1)(ex4)(ext1)(ext4)($(ex1.south west)+(0,1.132)$)}, inner sep=6pt, draw=gray!45,
+      line width=0.3pt, rounded corners=2pt] (wf_q) {};
+\coordinate (hq) at ($(ext1.north)-(ex1.south)$);
+
+\node[anchor=south west, inner sep=2pt, text=black, draw=gray!45, line width=0.3pt,
+      fill=gray!10, font=\F] at ($(wf_q.north west)+(0,0.04)$) {\strut Query (80\,s window)};
+
+\draw[->, >=stealth, thin, black!70] (wf_q.south -| inpimg_a.north) -- (inpimg_a.north)
+    node[pos=0.5, right, font=\F, align=left, inner sep=3pt] (stftlbl) {STFT + norm.};
+
+\node[draw=gray!50, fill=white, rounded corners=2pt, font=\F, inner sep=2pt]
+    (astar_a) at ($(stftlbl.east)+(0.75,0)$) {$\mathbf{m}$};
+\draw[->, thin, >=stealth, gray!60] (stftlbl.east) -- (astar_a.west);
+
+\pic[shift={(0.4,0,0)}] at ($(inpimg_a_cb.east -| inpimg_a_cbt.east)+(0.75,0)$) 
+    {Box={
+        name=c1_a,
+        caption=\shortstack{\F 32},
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=12,
+        width=2.0,
+        depth=5
+        }
+    };
+
+\pic[shift={(0.05,0,0)}] at (c1_a-east)
+    {Box={
+        name=elu1_a,
+        caption=,
+        fill=\ConvReluColor,
+        height=12,
+        width=0.5,
+        depth=5
+        }
+    };
+
+\pic[shift={ (0.05,0,0) }] at (elu1_a-east) 
+    {Box={
+        name=p1_a,
+        caption=\raisebox{-1.35cm}{\hspace*{0.24cm}\F\mdseries $I/2$},
+        fill=\PoolColor,
+        opacity=0.7,
+        height=6.0,
+        width=0.8,
+        depth=2.5
+        }
+    };
+
+\draw [connection] (inpimg_a_cb.east -| inpimg_a_cbt.east) ++(0.45,0) -- node {\midarrow} (c1_a-west);
+
+\draw [connection]  (c1_a-east)    -- node {\midarrow} (elu1_a-west);
+
+\draw [connection]  (elu1_a-east)    -- node {\midarrow} (p1_a-west);
+
+\pic[shift={(0.4,0,0)}] at (p1_a-east) 
+    {Box={
+        name=c2_a,
+        caption=\shortstack{\F 32},
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=6,
+        width=2.0,
+        depth=2.5
+        }
+    };
+
+\pic[shift={(0.05,0,0)}] at (c2_a-east)
+    {Box={
+        name=elu2_a,
+        caption=,
+        fill=\ConvReluColor,
+        height=6,
+        width=0.5,
+        depth=2.5
+        }
+    };
+
+\pic[shift={ (0.05,0,0) }] at (elu2_a-east) 
+    {Box={
+        name=p2_a,
+        caption=\raisebox{-0.60cm}{\F\mdseries $I/4$},
+        fill=\PoolColor,
+        opacity=0.7,
+        height=3.0,
+        width=0.8,
+        depth=1.25
+        }
+    };
+
+\draw [connection]  (p1_a-east)    -- node {\midarrow} (c2_a-west);
+
+\draw [connection]  (c2_a-east)    -- node {\midarrow} (elu2_a-west);
+
+\draw [connection]  (elu2_a-east)    -- node {\midarrow} (p2_a-west);
+
+\pic[shift={(0.4,0,0)}] at (p2_a-east) 
+    {Box={
+        name=c3_a,
+        caption=\shortstack{\F 32},
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=3,
+        width=2.0,
+        depth=1.25
+        }
+    };
+
+\pic[shift={(0.05,0,0)}] at (c3_a-east)
+    {Box={
+        name=elu3_a,
+        caption=,
+        fill=\ConvReluColor,
+        height=3,
+        width=0.5,
+        depth=1.25
+        }
+    };
+
+\pic[shift={ (0.05,0,0) }] at (elu3_a-east) 
+    {Box={
+        name=p3_a,
+        caption=\raisebox{-0.45cm}{\F\mdseries $I/8$},
+        fill=\PoolColor,
+        opacity=0.7,
+        height=1.5,
+        width=0.8,
+        depth=0.625
+        }
+    };
+
+\draw [connection]  (p2_a-east)    -- node {\midarrow} (c3_a-west);
+
+\draw [connection]  (c3_a-east)    -- node {\midarrow} (elu3_a-west);
+
+\draw [connection]  (elu3_a-east)    -- node {\midarrow} (p3_a-west);
+
+\pic[shift={(0.4,0,0)}] at (p3_a-east) 
+    {Box={
+        name=c4_a,
+        caption=\shortstack{\F\hspace*{-0.22cm}32},
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=1.5,
+        width=2.0,
+        depth=0.625
+        }
+    };
+
+\pic[shift={(0.05,0,0)}] at (c4_a-east)
+    {Box={
+        name=elu4_a,
+        caption=,
+        fill=\ConvReluColor,
+        height=1.5,
+        width=0.5,
+        depth=0.625
+        }
+    };
+
+\pic[shift={ (0.05,0,0) }] at (elu4_a-east) 
+    {Box={
+        name=p4_a,
+        caption=\raisebox{-0.38cm}{\hspace*{-0.10cm}\F\mdseries $I/16$},
+        fill=\PoolColor,
+        opacity=0.7,
+        height=0.75,
+        width=0.8,
+        depth=0.3125
+        }
+    };
+
+\draw [connection]  (p3_a-east)    -- node {\midarrow} (c4_a-west);
+
+\draw [connection]  (c4_a-east)    -- node {\midarrow} (elu4_a-west);
+
+\draw [connection]  (elu4_a-east)    -- node {\midarrow} (p4_a-west);
+
+\pic[shift={(0.4,0,0)}] at (p4_a-east)
+    {Box={
+        name=flat_a,
+        caption=\shortstack{\F \\\F (1347)},
+        xlabel={{, }},
+        zlabel=,
+        fill=\FcColor,
+        height=10,
+        width=1.5,
+        depth=1
+        }
+    };
+
+\draw [connection]  (p4_a-east)    -- node {\midarrow} (flat_a-west);
+
+\draw[->, thin, >=stealth, gray!60] (astar_a.east) -| (flat_a-north);
+
+\pic[shift={(0.55,0,0)}] at (flat_a-east)
+    {Box={
+        name=emb_a,
+        caption=\shortstack{\F \\\F $\mathbf{e}_{q}$\\\F (48)},
+        xlabel={{, }},
+        zlabel=,
+        fill=\EmbColor,
+        height=4,
+        width=1.0,
+        depth=1
+        }
+    };
+
+\draw [connection]  (flat_a-east)    -- node {\midarrow} (emb_a-west);
+
+\node[inner sep=0pt, draw=black!70, line width=0.3pt] (int_b3) at ($(0,-7.60)+(0.48,0.48)$) {%
+    \includegraphics[width=4.680cm,height=1.760cm]{img/crop/tmpl_stft_4.png}};
+
+\node[inner sep=0pt, draw=black!70, line width=0.3pt] (int_b2) at ($(0,-7.60)+(0.32,0.32)$) {%
+    \includegraphics[width=4.680cm,height=1.760cm]{img/crop/tmpl_stft_3.png}};
+
+\node[inner sep=0pt, draw=black!70, line width=0.3pt] (int_b1) at ($(0,-7.60)+(0.16,0.16)$) {%
+    \includegraphics[width=4.680cm,height=1.760cm]{img/crop/tmpl_stft_2.png}};
+
+\node[inner sep=0pt, draw=black!70, line width=0.3pt] (int) at ($(0,-7.60)+(0.00,0.00)$) {%
+    \includegraphics[width=4.680cm,height=1.760cm]{img/crop/tmpl_stft_1.png}};
+
+\foreach \fx/\lab in {0/0, 0.5/40, 1/80\,s} {
+  \draw[black!70, line width=0.3pt] ($(int.south west)!\fx!(int.south east)$) -- ++(0,-0.07)
+    node[below, font=\F, inner sep=1.5pt] {\lab};
+}
+\draw[black!70, line width=0.3pt] (int.south west) -- ++(-0.07,0) node[left, font=\F, inner sep=1.5pt] {5};
+\draw[black!70, line width=0.3pt] (int.north west) -- ++(-0.07,0) node[left, font=\F, inner sep=1.5pt] (int_yt) {80\,Hz};
+\node[font=\F, anchor=north, inner sep=0pt] (lbl_int) at ($(int.south)+(0,-0.48)$) {$(97\!\times\!126\!\times\!M)$};
+
+\node[inner sep=0pt, draw=black!70, line width=0.3pt, anchor=west] (int_cb)
+    at ($(int.east)+(0.68,0)$) {\includegraphics[width=0.163cm,height=1.760cm]{img/crop/tmpl_stft_1_cbar.png}};
+\foreach \fy/\lab/\k in {0/0/0, 0.5/0.5/1, 1/1/2} {
+  \draw[black!70, line width=0.3pt] ($(int_cb.south east)!\fy!(int_cb.north east)$) -- ++(0.06,0)
+    node[right, font=\F, inner sep=1.5pt] (int_cbt\k) {\lab};
+}
+\coordinate (int_cbt) at (int_cbt1.east);
+\node[font=\F, rotate=90, anchor=north, inner sep=1pt] at ($(int_cb.east -| int_cbt.east)+(0.04,0)$) {norm. ampl.};
+
+\coordinate (trow) at ($(inpimg_a.north |- lbl_inpimg_a.south)+(-1.540,-1.50)$);
+
+\node[inner sep=0pt, anchor=north west] (intw_b3) at ($(trow)+(0.48,0.00)$) {%
+    \includegraphics[width=2.600cm,height=0.652cm]{img/crop/tmpl_wf_green_4.png}};
+
+\node[inner sep=0pt, anchor=north west] (intw_b2) at ($(trow)+(0.32,-0.16)$) {%
+    \includegraphics[width=2.600cm,height=0.652cm]{img/crop/tmpl_wf_green_3.png}};
+
+\node[inner sep=0pt, anchor=north west] (intw_b1) at ($(trow)+(0.16,-0.32)$) {%
+    \includegraphics[width=2.600cm,height=0.652cm]{img/crop/tmpl_wf_green_2.png}};
+
+\node[inner sep=0pt, anchor=north west] (intw) at ($(trow)+(0.00,-0.48)$) {%
+    \includegraphics[width=2.600cm,height=0.652cm]{img/crop/tmpl_wf_green_1.png}};
+
+\node[fit={(intw)(intw_b3)($(intw.south west)+(hq)$)}, inner sep=6pt, draw=gray!45,
+      line width=0.3pt, rounded corners=2pt] (wf_t) {};
+
+\node[anchor=south west, inner sep=2pt, text=black, draw=gray!45, line width=0.3pt,
+      fill=gray!10, font=\F] at ($(wf_t.north west)+(0,0.04)$) {\strut Rockfall templates};
+
+\draw[->, >=stealth, thin, black!70] (inpimg_a.north |- wf_t.south) -- (inpimg_a.north |- int_b3.north)
+    node[pos=0.5, right, font=\F, align=left, inner sep=3pt] {STFT + norm.};
+
+\pic[shift={(0,-7.60,0)}] at (emb_a-west)
+    {Box={
+        name=tb,
+        caption=\shortstack{\F $\mathbf{T}$\\\F ($M\times48$)},
+        xlabel={{, }},
+        zlabel=,
+        fill=\TemplateColor,
+        height=4,
+        width=1.2,
+        depth=8
+        }
+    };
+
+\draw[dashed, thin, ->, >=stealth, gray!70] (int_cb.east -| int_cbt.east) ++(0.45,0) -- node[midway, above,
+      font=\F, align=center, inner sep=1pt, yshift=2pt, text=black]
+      {embedding precalculated} (tb-west);
+
+\pic[shift={(2.0,-3.8,0)}] at (emb_a-east)
+    {Box={
+        name=match,
+        caption=\shortstack{\F \\\F (M)},
+        xlabel={{, }},
+        zlabel=,
+        fill=\SumColor,
+        height=3,
+        width=1.5,
+        depth=1
+        }
+    };
+
+\draw [connection]  (emb_a-east)    -- node {\midarrow} (match-west);
+
+\draw [connection] (tb-east) -- node {\midarrow} (match-west);
+
+\pic[shift={(0.8,0,0)}] at (match-east) 
+    {Box={
+        name=score,
+        caption=\shortstack{\F \\\F\mdseries $s \in [0,1]$\\\F (1)},
+        xlabel={{" ","dummy"}},
+        zlabel=,
+        fill=\SoftmaxColor,
+        opacity=0.8,
+        height=2,
+        width=1,
+        depth=1
+        }
+    };
+
+\draw [connection]  (match-east)    -- node {\midarrow} (score-west);
+
+\path ($(score-east)+(0.9,0)$);   % room for the score caption
+
+\coordinate (leg_x) at ($(int_cbt.east)!0.5!(tb-west)$);
+\node[anchor=south, inner sep=3pt, font=\F, draw=black!15, fill=black!3, rounded corners=1.3pt]
+  (legend) at ($(leg_x |- int_b3.north)+(0,0.75)$) {
+  \begin{tabular}{@{}c@{\;}l@{\hspace{1.2em}}c@{\;}l@{}}
+    \tikz\draw[draw=black!30, fill=\ConvColor] (0,0) rectangle (0.29cm,0.16cm); & Conv2D ($3\times3$) & \tikz\draw[draw=black!30, fill=\FcColor] (0,0) rectangle (0.29cm,0.16cm); & Flatten ($+\,\mathbf{m}$) \\[1.5pt]
+    \tikz\draw[draw=black!30, fill=\ConvReluColor] (0,0) rectangle (0.29cm,0.16cm); & ELU activation & \tikz\draw[draw=black!30, fill=\EmbColor] (0,0) rectangle (0.29cm,0.16cm); & Dense (linear) \\[1.5pt]
+    \tikz\draw[draw=black!30, fill=\PoolColor, fill opacity=0.7] (0,0) rectangle (0.29cm,0.16cm); & MaxPool ($2\times2$) & \tikz\draw[draw=black!30, fill=\TemplateColor] (0,0) rectangle (0.29cm,0.16cm); & Template bank \\[1.5pt]
+    \tikz\draw[draw=black!30, fill=\SumColor] (0,0) rectangle (0.29cm,0.16cm); & Angular distance & \tikz\draw[draw=black!30, fill=\SoftmaxColor, fill opacity=0.8] (0,0) rectangle (0.29cm,0.16cm); & Similarity score
+  \end{tabular}
+};
+
+\end{tikzpicture}
+\end{document}
