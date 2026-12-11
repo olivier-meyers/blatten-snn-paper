@@ -1,6 +1,5 @@
 # Blatten SNN paper
 
-<img width="3046" height="2718" alt="F7_season_timeline_v5" src="https://github.com/user-attachments/assets/60cdd266-0cdf-44e8-9c5a-f6879e45e695" />
 <img width="2176" height="1754" alt="F4_pipeline_v12" src="https://github.com/user-attachments/assets/38b44762-9707-4bc7-81dc-8c248d52b7be" />
 
 The code, trained models, catalogues and labels for the paper on a siamese neural network
