@@ -1,0 +1,38 @@
+{
+ "run_dir": "C:\\Users\\olivi\\OneDrive\\Bureaublad\\Research Assistant SED\\codebase\\models\\windows_22_10_2026_1431\\W3\\seed2",
+ "weights": "C:\\Users\\olivi\\OneDrive\\Bureaublad\\Research Assistant SED\\codebase\\models\\windows_22_10_2026_1431\\W3\\seed2\\best.weights.h5",
+ "days": [
+  "2025-09-05",
+  "2025-09-07"
+ ],
+ "snn_threshold": 0.6,
+ "amp_threshold": 200,
+ "step_s": 60,
+ "merge_gap_s": 80,
+ "norm_stats": {
+  "amp": {
+   "mean": 6.675337791442871,
+   "std": 2.055358658300171
+  },
+  "domf": {
+   "mean": 2.9699881076812744,
+   "std": 0.3185688655240631
+  },
+  "sharp": {
+   "mean": 1.9346691370010376,
+   "std": 0.6081627707345582
+  },
+  "coda": {
+   "mean": 0.8354845643043518,
+   "std": 0.34423990057540893
+  },
+  "fband": {
+   "mean": 2.9811017513275146,
+   "std": 1.5584008793695068
+  }
+ },
+ "n_template_files": {
+  "BLA01": 49,
+  "BLA02": 53
+ }
+}

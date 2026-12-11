@@ -1,0 +1,41 @@
+# Whitelist: only the files that belong to the paper are tracked.
+# Everything else in this folder (scripts, data, working results) stays local.
+
+/*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/environment.yml
+!/environment_tf215.yml
+!/detection/
+!/training/
+!/models/
+
+# Paper and supplement figures (not the superseded versions)
+!/figures/
+/figures/*
+!/figures/paper_2026-12-02/
+/figures/paper_2026-12-02/superseded/
+
+# Results: catalogues, labelling criteria and the labelling sheets of the 7 evaluation days
+!/results/
+/results/*
+!/results/catalogues/
+/results/catalogues/README.md
+!/results/labelling/
+/results/labelling/*
+!/results/labelling/labelling_criteria.txt
+!/results/labelling/2025-09-05/
+!/results/labelling/2025-09-06/
+!/results/labelling/2025-09-07/
+!/results/labelling/2025-09-17/
+!/results/labelling/2025-09-27/
+!/results/labelling/2025-09-30/
+!/results/labelling/2025-10-23/
+/results/labelling/*/*
+!/results/labelling/*/labeling_*.xlsx
+
+# Python clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

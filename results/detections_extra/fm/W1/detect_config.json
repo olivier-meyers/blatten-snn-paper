@@ -1,0 +1,27 @@
+{
+ "run_dir": "C:\\rescue\\Bureaublad\\Research Assistant SED\\codebase\\models\\windows_22_10_2026_1159\\W1\\seed1",
+ "window": "W1",
+ "window_dates": [
+  "2025-08-13",
+  "2025-08-21"
+ ],
+ "weights": "C:\\rescue\\Bureaublad\\AGP\\Github\\SNNRockfallBlatten\\FM_laura\\zenodo\\STEAD_ch0.pth",
+ "days": [
+  "2025-10-11",
+  "2025-10-11"
+ ],
+ "fm_threshold": 0.952,
+ "amp_threshold": 200,
+ "step_s": 60,
+ "merge_gap_s": 80,
+ "bandpass": [
+  5,
+  80
+ ],
+ "fm_fs": 100,
+ "pool": "mean",
+ "n_template_files": {
+  "BLA01": 16,
+  "BLA02": 18
+ }
+}
