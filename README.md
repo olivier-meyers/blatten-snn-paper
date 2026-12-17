@@ -1,6 +1,7 @@
 # Blatten SNN paper
 
-<img width="2176" height="1754" alt="F4_pipeline_v12" src="https://github.com/user-attachments/assets/38b44762-9707-4bc7-81dc-8c248d52b7be" />
+<img width="2176" height="1754" alt="F4_pipeline_v12" src="https://github.com/user-attachments/assets/177875b9-a831-49d2-ab78-6f5d6855eddb" />
+
 
 The code, trained models, catalogues and labels for the paper on a siamese neural network
 rockfall detector at Blatten (Lötschental, Switzerland), stations 9S.BLA01 and 9S.BLA02.
